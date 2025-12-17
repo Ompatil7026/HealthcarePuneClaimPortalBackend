@@ -1,0 +1,170 @@
+for Registration
+    POST: http://localhost:8080/api/auth/register
+------------------------------------------------------
+----------------------------------------------------------------------------------------------
+
+for Login
+    POST: http://localhost:8080/api/auth/login
+------------------------------------------------------
+----------------------------------------------------------------------------------------------
+
+for Logout
+    POST: http://localhost:8080/api/auth/logout
+------------------------------------------------------
+----------------------------------------------------------------------------------------------
+
+for logs
+    http://localhost:8080/api/logs
+    http://localhost:8080/api/logs/download
+------------------------------------------------------
+----------------------------------------------------------------------------------------------
+
+for Swagger
+    http://localhost:8080/swagger-ui/index.html
+------------------------------------------------------
+----------------------------------------------------------------------------------------------
+🧭 Project Folder Structure Diagram
+com.healthcareclaimportal
+│
+├── securityconfig
+│   ├── config
+│   │    └── SecurityConfig.java        ← Spring Security setup (JWT, AuthenticationManager, etc.)
+│   │
+│   ├── controller
+│   │    └── AuthController.java        ← Handles login/register/logout endpoints
+│   │
+│   ├── dto
+│   │    └── UserDTO.java               ← Data Transfer Objects (input/output)
+│   │
+│   ├── entity
+│   │    └── User.java                  ← JPA entity mapped to DB table
+│   │
+│   ├── repository
+│   │    └── UserRepository.java        ← Database layer (extends JpaRepository)
+│   │
+│   ├── service
+│   │    ├── UserService.java           ← Business logic
+│   │    └── JwtTokenProvider.java      ← JWT token generation & validation
+│   │
+│   └── security
+│        ├── JwtAuthenticationFilter.java  ← Intercepts requests, validates JWT
+│        └── CustomUserDetailsService.java ← Loads user details from DB for authentication
+│
+├── exception
+│   └── GlobalExceptionHandler.java     ← Centralized exception handling (ControllerAdvice)
+│
+├── logs
+│   └── LogController.java              ← Endpoints to view/download server logs
+│
+├── swaggerconfig
+│   └── SwaggerConfig.java              ← Swagger/OpenAPI UI setup
+│
+├── constants
+│   ├── ExceptionConstant.java          ← Stores all exception messages centrally
+│   ├── LogConstant.java                ← Stores log messages centrally
+│   ├── ModelDBConstant.java            ← Table names and sequences
+│   └── RequestUrlConst.java            ← API endpoint constants
+│
+├── response
+│   └── ApiResponse.java                ← Centralized API response wrapper
+│
+├── util
+│   └── ResponseBuilder.java            ← Helps build ApiResponse objects consistently
+│
+└── fileuploads
+    ├── dto
+    │   └── AttachmentDTO.java          ← DTO for uploaded attachments
+    │
+    ├── entity
+    │   └── Attachment.java             ← Entity for attachment metadata
+    │
+    ├── repo
+    │   └── AttachmentRepository.java   ← JPA Repository for Attachment entity
+    │
+    └── service
+        └── AttachmentService.java      ← Handles storing, fetching, deleting attachments
+
+----------------------------------------------------------------------------------------------
+🧩 Layered Architecture Diagram
+                   ┌───────────────────────────────────┐
+                   │            Controller             │
+                   │  (AuthController, LogController)  │
+                   │  (File upload endpoints)          │
+                   └───────────────┬───────────────────┘
+                                   │ calls
+                                   ▼
+                   ┌───────────────────────────────────┐
+                   │             Service               │
+                   │ (UserService, JwtTokenProvider,   │
+                   │  AttachmentService)               │
+                   └───────────────┬───────────────────┘
+                                   │ interacts with
+                                   ▼
+                   ┌───────────────────────────────────┐
+                   │           Repository              │
+                   │ (UserRepository, AttachmentRepo)  │
+                   └───────────────┬───────────────────┘
+                                   │ maps to
+                                   ▼
+                   ┌───────────────────────────────────┐
+                   │             Entity                │
+                   │    (User.java, Attachment.java)   │
+                   └───────────────┬───────────────────┘
+                                   │ persists to
+                                   ▼
+                   ┌───────────────────────────────────┐
+                   │      Database (PostgreSQL)        │
+                   └───────────────────────────────────┘
+
+----------------------------------------------------------------------------------------------
+🔒 Security Flow Diagram
+[Client]
+   │
+   ▼
+[AuthController] - Login/Register/Logout
+   │
+   ▼
+[UserService] ──► [UserRepository] ──► [Database]
+   │
+   ▼
+[JwtTokenProvider] ─► Generates JWT Token
+   │
+   ▼
+[JwtAuthenticationFilter]
+   │ Intercepts requests, validates JWT
+   ▼
+[SecurityContextHolder]
+   │
+   ▼
+[Controller APIs] ← Request allowed only if authenticated
+
+----------------------------------------------------------------------------------------------
+📘 Supporting Configurations
+    Package	                                          Purpose
+  swagger config	       ->          Enables API documentation with Swagger/OpenAPI
+   exception	           ->          Global exception handling (centralized error messages)
+     logs	               ->          Handle or expose application logs via endpoints
+----------------------------------------------------------------------------------------------
+📁 File Upload Flow
+[Client]
+   │
+   ▼
+[AttachmentService.upload(file, userId)]
+   │
+   ├─ Validate size & type (max 5MB, pdf/jpg/png/jpeg)
+   ├─ Store file in /uploads/ directory
+   └─ Save metadata in DB (Attachment entity)
+           │
+           ▼
+[AttachmentRepository] ──► Database
+----------------------------------------------------------------------------------------------
+📘 Supporting Configurations
+| Package         |                                  Purpose                                  |
+| --------------- | ------------------------------------------------------------------------- |
+| `swaggerconfig` | Enables API documentation via Swagger/OpenAPI                             |
+| `exception`     | Centralized exception handling (ControllerAdvice)                         |
+| `logs`          | Expose server logs via API endpoints                                      |
+| `constants`     | Store static constants (exception messages, log messages, DB table names) |
+| `response`      | Centralized API response wrapper                                          |
+| `util`          | Helps build API response objects                                          |
+| `fileuploads`   | File attachment handling (upload, fetch, delete)                          |
